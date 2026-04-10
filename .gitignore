@@ -1,0 +1,30 @@
+# Build outputs
+build/
+target/
+**/node_modules/
+.next/
+dist/
+
+# Traces & coverage
+traces/
+.trace
+.coverage*
+
+# Environment files (all locations)
+*.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# Sui-specific
+Pub.*.toml
+
+# Supabase
+.temp/
+.branches/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
