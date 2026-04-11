@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { updateUserRole } from "../../actions";
+import { useRouter } from "next/navigation";
 import { Shield, UserCheck, GraduationCap } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 export default function RoleSelectionPage() {
+  const router = useRouter();
   const [role, setRole] = useState<"student" | "verifier">("student");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -14,7 +16,8 @@ export default function RoleSelectionPage() {
     setLoading(true);
     setError("");
     try {
-      await updateUserRole(role);
+      await authApi.updateRole(role);
+      router.push("/dashboard");
     } catch (err: any) {
       setError(err.message || "Failed to set role");
       setLoading(false);

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCurrentAccount, useConnectWallet, useWallets } from "@mysten/dapp-kit";
-import { signOut } from "../actions";
-import { createClient } from "../../lib/supabase";
+import { authApi, userApi } from "@/lib/api";
 import { Wallet, LogOut, ShieldCheck } from "lucide-react";
 
 export default function Dashboard() {
+  const router = useRouter();
   const account = useCurrentAccount();
   const wallets = useWallets();
   const { mutate: connect } = useConnectWallet();
@@ -15,16 +16,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setEmail(user.email || "");
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
-        setRole(profile?.role || "student");
+      try {
+        const data = await userApi.getProfile();
+        if (data.user) {
+          setEmail(data.user.email || "");
+          setRole(data.user.role || "student");
+        }
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
       }
     };
     fetchUser();
@@ -39,7 +38,14 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-slate-400 hidden sm:block">{email} • {role}</span>
-          <button onClick={() => signOut()} className="p-2 hover:bg-slate-800 rounded-lg">
+          <button onClick={async () => {
+            try {
+              await authApi.signOut();
+              router.push("/auth");
+            } catch (error) {
+              console.error("Sign out failed:", error);
+            }
+          }} className="p-2 hover:bg-slate-800 rounded-lg">
             <LogOut className="w-5 h-5" />
           </button>
         </div>

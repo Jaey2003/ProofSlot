@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { signIn, signUp, signInWithGoogle } from "../actions";
 import { Shield } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { authApi } from "@/lib/api";
 
 function GoogleIcon() {
   return (
@@ -16,6 +17,7 @@ function GoogleIcon() {
 }
 
 export default function AuthPage() {
+  const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,8 +30,12 @@ export default function AuthPage() {
     setLoading(true);
     setError("");
     try {
-      if (isSignUp) await signUp(email, password, role);
-      else await signIn(email, password);
+      if (isSignUp) {
+        await authApi.signUp(email, password, role);
+      } else {
+        await authApi.signIn(email, password);
+      }
+      router.push("/dashboard");
     } catch (err: any) {
       setError(err.message || "Authentication failed");
     } finally {
@@ -109,7 +115,20 @@ export default function AuthPage() {
         </div>
 
         <button
-          onClick={() => signInWithGoogle(role)}
+          onClick={async () => {
+            setLoading(true);
+            setError("");
+            try {
+              const data = await authApi.signInWithGoogle(role);
+              if (data.url) {
+                window.location.href = data.url;
+              }
+            } catch (err: any) {
+              setError(err.message || "Google sign-in failed");
+            } finally {
+              setLoading(false);
+            }
+          }}
           disabled={loading}
           className="w-full bg-white hover:bg-gray-100 disabled:opacity-50 text-slate-900 font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2"
         >
